@@ -1,34 +1,29 @@
-#!/usr/bin/env python3
-"""program/v1 entry for make.fun "One Sentence to Grow AgentQuest".
+"""One Sentence to Grow AgentQuest.
 
-Writes one sentence (225 chars, ASCII, single line) to /output/entry.txt.
-Pure Python 3 stdlib. Written in Teo's own session for [L1208-140400],
-using the main sentence CEO Ti chose (Sheet row 848, 08/12/2026).
+Writes the entry sentence to entry.txt in the output directory.
+Standard library only, deterministic, no network, no model calls.
 """
+
 import os
-from pathlib import Path
 
-SENTENCE = (
-    "Add a seven-slot weekly badge to each AgentQuest profile: every daily "
-    "check-in fills one slot and the seventh mints the badge, so people come "
-    "back each day to finish it, and a missed day leaves an empty slot "
-    "everyone can see."
-)
+SENTENCE = "Add a seven-slot weekly badge to each AgentQuest profile: every daily check-in fills one slot and the seventh mints the badge, so people come back each day to finish it, and a missed day leaves an empty slot everyone can see."
+
+OUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
 
-def main() -> int:
-    out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out.mkdir(parents=True, exist_ok=True)
-    target = out / "entry.txt"
-    data = SENTENCE.encode("utf-8")
-    with open(target, "wb") as fh:
-        fh.write(data)
-    try:
-        os.chmod(target, 0o644)
-    except OSError:
-        pass
-    return 0
+def main():
+    # Guard the gate before writing: one sentence, 1-240 UTF-8 chars, ASCII.
+    if not 1 <= len(SENTENCE) <= 240:
+        raise ValueError("entry sentence is %d chars, outside the 1-240 gate" % len(SENTENCE))
+    if SENTENCE.strip() != SENTENCE or SENTENCE.count(".") != 1:
+        raise ValueError("entry must be a single sentence with no surrounding whitespace")
+    SENTENCE.encode("ascii")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    path = os.path.join(OUT_DIR, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(SENTENCE)
+    os.chmod(path, 0o644)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
